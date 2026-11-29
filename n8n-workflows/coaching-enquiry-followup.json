@@ -1,0 +1,74 @@
+{
+  "name": "Coaching ERP - Enquiry Follow-up (Starter)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://YOUR-PROJECT.supabase.co/rest/v1/enquiries?status=eq.new",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "id": "fetch",
+      "name": "Fetch New Enquiries",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        460,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Prepare counsellor follow-up tasks. Connect a compliant messaging provider after consent checks.\\nreturn $input.all().map(item => ({json:{name:item.json.full_name, phone:item.json.phone, course:item.json.interested_course, task:`Follow up with ${item.json.full_name} about ${item.json.interested_course}`}}));"
+      },
+      "id": "map",
+      "name": "Create Follow-up Tasks",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        680,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Fetch New Enquiries",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch New Enquiries": {
+      "main": [
+        [
+          {
+            "node": "Create Follow-up Tasks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "coaching-enquiry-followup-starter"
+}
