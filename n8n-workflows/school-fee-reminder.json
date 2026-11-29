@@ -1,0 +1,74 @@
+{
+  "name": "School ERP - Fee Reminder (Starter)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://YOUR-PROJECT.supabase.co/rest/v1/fee_records?status=eq.due",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "id": "fetch",
+      "name": "Fetch Due Fees",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        460,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Map due fee rows to reminder payloads. Add consent checks and institution scoping before production.\\nreturn $input.all().map(item => ({json:{student_id:item.json.student_id, amount:item.json.amount, due_date:item.json.due_date, message:`Fee reminder: INR ${item.json.amount} is due on ${item.json.due_date}. Please contact the school office.`}}));"
+      },
+      "id": "map",
+      "name": "Prepare Reminder",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        680,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Fetch Due Fees",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Due Fees": {
+      "main": [
+        [
+          {
+            "node": "Prepare Reminder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "school-fee-reminder-starter"
+}
